@@ -1,17 +1,18 @@
 import { type RequestHandler, Router } from "express";
 import type { UserHandlerContract } from "../handlers/user/user.types";
+import { validate } from "../middlewares/validate";
+import { userSchema } from "../dto/user/requests";
 
 export function createUserRouter(
-	userHandler: UserHandlerContract,
+	handler: UserHandlerContract,
 	requireAuth: RequestHandler,
 ) {
-	const userRouter = Router();
+	const router = Router();
 
-	userRouter.post("/register", userHandler.register);
-	userRouter.post("/login", userHandler.login);
-	userRouter.post("/refresh", userHandler.refresh);
-
-	userRouter.get("/me", requireAuth, userHandler.me);
-	userRouter.post("/logout", userHandler.logout);
-	return userRouter;
+	router.post("/register", validate({ body: userSchema }), handler.register);
+	router.post("/login", validate({ body: userSchema }), handler.login);
+	router.post("/refresh", handler.refresh);
+	router.get("/me", requireAuth, handler.me);
+	router.post("/logout", handler.logout);
+	return router;
 }

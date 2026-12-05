@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import type { ErrorResponse } from "../../dto/errors.js";
-import type { CreateProductRequest } from "../../dto/product/requests.js";
 import type { ProductResponse } from "../../dto/product/responses.js";
+import type { ProductRequest } from "../../dto/product/requests.js";
 
 export interface ProductHandlerContract {
 	getAllProducts: (
@@ -13,7 +13,7 @@ export interface ProductHandlerContract {
 		res: Response<ProductResponse | ErrorResponse>,
 	) => void;
 	createProduct: (
-		req: Request<{}, {}, CreateProductRequest>,
+		req: Request<{}, {}, ProductRequest>,
 		res: Response<ProductResponse | ErrorResponse>,
 	) => void;
 }
