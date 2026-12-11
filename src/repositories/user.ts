@@ -1,5 +1,6 @@
 import type { UserRepositoryContract } from "../domain/user/repository.js";
 import type { Database } from "../prisma/db.js";
+import { ConflictError } from "../shared/errors.js";
 
 export function createUserRepository(db: Database): UserRepositoryContract {
 	return {
@@ -14,7 +15,7 @@ export function createUserRepository(db: Database): UserRepositoryContract {
 					"sqlState" in error &&
 					error.sqlState == "23505"
 				) {
-					throw new Error("Email is already used!");
+					throw new ConflictError("Email");
 				}
 
 				throw error;

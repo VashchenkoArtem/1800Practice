@@ -1,5 +1,6 @@
 import type { RefreshSessionRepositoryContract } from "../../domain/refresh-session/repository";
 import type { UserRepositoryContract } from "../../domain/user/repository";
+import { UnauthorizedError } from "../../shared/errors";
 import type {
 	PasswordHasherContract,
 	UserServiceContract,
@@ -38,7 +39,7 @@ export function createUserService(
 				!user ||
 				!(await passwordHasher.verifyPassword(user.passwordHash, password))
 			) {
-				throw new Error("INVALID_CREDENTIALS");
+				throw new UnauthorizedError();
 			}
 
 			const refreshToken = tokenHasher.signRefreshToken(user.id);
@@ -65,16 +66,16 @@ export function createUserService(
 			const session = await refreshSessionRepository.getByHash(oldHash);
 
 			if (!session) {
-				throw new Error("INVALID_REFRESH_TOKEN");
+				throw new UnauthorizedError();
 			}
 
 			if (userId !== session.userId || session.expiresAt <= new Date()) {
-				throw new Error("INVALID_REFRESH_TOKEN");
+				throw new UnauthorizedError();
 			}
 
 			const user = await repository.getUserById(userId);
 			if (!user) {
-				throw new Error("INVALID_REFRESH_TOKEN");
+				throw new UnauthorizedError();
 			}
 
 			const newRefreshToken = tokenHasher.signRefreshToken(user.id);
@@ -84,7 +85,7 @@ export function createUserService(
 				new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
 			);
 			if (!isChanged) {
-				throw new Error("INVALID_REFRESH_TOKEN");
+				throw new UnauthorizedError();
 			}
 			return {
 				accessToken: tokenHasher.signAccessToken(user.id),
@@ -95,7 +96,7 @@ export function createUserService(
 			const user = await repository.getUserById(id);
 
 			if (!user) {
-				throw new Error("UNAUTHORIZED");
+				throw new UnauthorizedError();
 			}
 			return {
 				id: user.id,

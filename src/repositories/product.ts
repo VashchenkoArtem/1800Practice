@@ -1,6 +1,7 @@
 import { isStructuredError } from "@prisma/orm-postgres/utils";
 import type { ProductRepositoryContract } from "../domain/products/repository.js";
 import type { Database } from "../prisma/db.js";
+import { ConflictError, NotFoundError } from "../shared/errors.js";
 
 export function createProductRepository(
 	db: Database,
@@ -30,14 +31,14 @@ export function createProductRepository(
 			} catch (error) {
 				if (error instanceof Error && "sqlState" in error) {
 					if (error.sqlState === "23505") {
-						throw new Error("PRODUCT ALREADY EXIST");
+						throw new ConflictError("Product")
 					}
 
 					if (
 						isStructuredError(error) &&
 						error.code === "ORM.RELATION_ROW_MISSING"
 					) {
-						throw new Error("CATEGORY NOT FOUND");
+						throw new NotFoundError("Category");
 					}
 				}
 				throw error;

@@ -1,4 +1,5 @@
 import type { CategoryRepository } from "../../domain/category/repository.js";
+import { InvalidDataError } from "../../shared/errors.js";
 import type { CategoryService } from "./category.types.js";
 
 export function createCategoryService(
@@ -15,7 +16,7 @@ export function createCategoryService(
 
 		async createCategory(input) {
 			const name = input.name.trim();
-			if (!name) throw new Error("INVALID_CATEGORY_DATA");
+			if (!name) throw new InvalidDataError();
 			return repository.createCategory({ name });
 		},
 	};
